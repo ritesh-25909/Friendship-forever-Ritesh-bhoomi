@@ -1,0 +1,157 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Friendship Day, Bhoomi!</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f5e0ec, #ffd1dc);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            z-index: 10;
+        }
+        h1 {
+            color: #ff69b4;
+            font-family: 'Dancing Script', cursive;
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        p {
+            color: #333;
+            font-size: 20px;
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+        .heart {
+            color: #ff69b4;
+            font-size: 30px;
+            animation: pulse 1.5s infinite;
+        }
+        .quote {
+            font-style: italic;
+            color: #e75480;
+            font-size: 18px;
+            margin: 15px 0;
+        }
+        .sign-off {
+            font-family: 'Dancing Script', cursive;
+            color: #ff69b4;
+            font-size: 24px;
+            margin-top: 20px;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <canvas id="confetti-canvas"></canvas>
+    <div class="container">
+        <h1>Happy Friendship Day, Bhoomi! ✨</h1>
+        <p>Today is all about celebrating the beautiful bond we share! 💖</p>
+        <p>My Promises to You:</p>
+        <p>🌸 To always be there to listen and support you.</p>
+        <p>🌟 To share countless laughs and make unforgettable memories.</p>
+        <p>💌 To stand by you through every joy and challenge.</p>
+        <p class="quote">"A friend is someone who knows all about you and still loves you." – Elbert Hubbard</p>
+        <p class="quote">"True friends are never apart, maybe in distance but never in heart." – Unknown</p>
+        <p>Here's to our friendship that shines brighter than the stars! 🌟</p>
+        <p class="sign-off">Your lovable friend, Ritesh 😊💖</p>
+        <p class="heart">♥</p>
+    </div>
+    <script>
+        // Confetti animation
+        function launchConfetti() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff69b4', '#ffd1dc', '#f5e0ec', '#ffffff'],
+                shapes: ['circle', 'square', 'star'],
+                scalar: 1.2
+            });
+        }
+
+        // Trigger confetti on page load
+        window.onload = function() {
+            launchConfetti();
+            // Repeat confetti every 2 seconds for 10 seconds
+            let confettiCount = 0;
+            const confettiInterval = setInterval(() => {
+                if (confettiCount < 5) {
+                    launchConfetti();
+                    confettiCount++;
+                } else {
+                    clearInterval(confettiInterval);
+                }
+            }, 2000);
+        };
+    </script>
+</body>
+</html>
